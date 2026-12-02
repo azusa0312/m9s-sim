@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>M9S 致命美人練習場</title>
+    <meta name="claude:viewport-fit-sides" content="cover" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div id="stage"></div>
+    <div id="flash" class="hud"></div>
+
+    <details id="panel" class="hud box" open>
+      <summary>
+        <span class="eyebrow">FF14 · 阿卡狄亞零式登天鬥技場 重量級 1</span>
+        <span class="ttl">M9S 致命美人<small>AAC Heavyweight M1 (Savage)</small></span>
+      </summary>
+      <div class="fields">
+        <label
+          >練習範圍
+          <select id="mode">
+            <option value="all" selected>全程（依序）</option>
+            <option value="p1">開場＋電鋸階段</option>
+            <option value="p2">切披薩階段</option>
+            <option value="p3">凶器階段</option>
+            <option value="p4">笼中地狱～狂暴</option>
+          </select>
+        </label>
+        <label
+          >我的職能
+          <select id="role">
+            <option>MT</option>
+            <option>ST</option>
+            <option>H1</option>
+            <option>H2</option>
+            <option selected>D1</option>
+            <option>D2</option>
+            <option>D3</option>
+            <option>D4</option>
+          </select>
+        </label>
+        <label class="chk"
+          ><input type="checkbox" id="hintMe" checked /> 提示我現在該站哪（金色圈＋文字）</label
+        >
+        <label class="chk"
+          ><input type="checkbox" id="autoMe" /> 自動模式：我的角色也照攻略自動跑（看示範，會標出下一個位置）</label
+        >
+        <div class="group">
+          <h3>變體（預設隨機）</h3>
+          <label
+            >月之半相：王偏向
+            <select id="moonVar">
+              <option value="rand" selected>隨機</option>
+              <option value="E">東</option>
+              <option value="W">西</option>
+            </select>
+          </label>
+          <label
+            >電鋸分組
+            <select id="sawVar">
+              <option value="rand" selected>隨機</option>
+              <option value="13">1・3 出（1・3／2・4）</option>
+              <option value="14">1・4 出（1・4／2・3）</option>
+            </select>
+          </label>
+          <label
+            >以太流失扇形
+            <select id="pizzaVar">
+              <option value="rand" selected>隨機</option>
+              <option value="CW">順時針</option>
+              <option value="CCW">逆時針</option>
+            </select>
+          </label>
+          <label
+            >血蝠死斗分攤塔
+            <select id="batVar">
+              <option value="rand" selected>隨機</option>
+              <option value="AC">A・C（北／南）</option>
+              <option value="BD">B・D（東／西）</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <button id="go" type="button">開始（Enter）</button>
+      <p class="note">
+        依 MMW 攻略組〈M9S 致命美人 圖文攻略〉與 B 站影片攻略詳解。分組：MT 組（MT・H1・D1・D3）、ST 組（ST・H2・D2・D4）。
+        場標「標準 1A2」：A 北、2 東北、B 東、3 東南、C 南、4 西南、D 西、1 西北，都在離場中 7 公尺。範圍大小與時間為推估值。
+      </p>
+    </details>
+
+    <div id="timeline" class="hud box" hidden>
+      <h4>時間軸</h4>
+      <div id="tlList"></div>
+    </div>
+
+    <div id="cast" class="hud box" hidden>
+      <div class="castname" id="castName"></div>
+      <div class="bar"><div class="fill" id="castFill"></div></div>
+      <div id="advice"></div>
+    </div>
+
+    <div id="me" class="hud box">
+      <div id="meRole">D1・MT 組</div>
+      <div id="meDeb"></div>
+      <div class="rec" id="meRec">通過 0 / 嘗試 0</div>
+    </div>
+
+    <div id="help" class="hud box">
+      <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動　<kbd>空白</kbd> 跳躍　拖曳 轉視角　滾輪
+      縮放　<kbd>Enter</kbd>
+      開始／重來
+    </div>
+
+    <div id="banner" class="hud box intro">
+      <h2>M9S 致命美人 練習場</h2>
+      <p>
+        全程依序：魅亡之音 → 硬核之聲 → 血魅的靴踏音 → 粗暴之雨 → 電鋸階段 → 全場殺傷 → 閉幕曲 → 以太流失（切披薩）→ 硬核之聲 →
+        靴踏音 → 月之半相 → 粗暴之雨 → 凶器階段 → 笼中地狱 ×2 → 血蝠死斗 → 粗暴之雨 → 靴踏音 → 強化半場刀／死刑 → 嗜血抓挠 → 狂暴。
+        也可以在左側「練習範圍」單選一個機制。
+      </p>
+      <p class="sub">其他 7 人由 NPC 照攻略走位，你只控制自己。站錯會立刻停下並說明原因。</p>
+      <p class="sub">按「開始」或 Enter（空白鍵也可以開始，進行中空白鍵是跳躍）。</p>
+    </div>
+
+    <div id="joy" class="hud" hidden><div id="knob"></div></div>
+    <div id="err" class="hud" hidden></div>
+
+    <script src="js/boot.js"></script>
+  </body>
+</html>
