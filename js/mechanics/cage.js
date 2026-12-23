@@ -7,10 +7,10 @@
  * 解法（MMW）：第一輪 MT H1 D1 D3 踩、第二輪 ST H2 D2 D4 踩（第二輪的塔在第一輪沒出的四個點）。
  *   坦補從 A 開始順時針找塔（T 優先），DPS 從 1 開始逆時針找塔（D4 > D3 > D2 > D1）。
  *   閒人：兩座塔之間最大的空隙（一定包含兩個標點）當新 12 點。分散：T 在 12 點、H 在左邊空隙、D 在右邊空隙；分攤：全員在 12 點。
- *   （沒被點名的 DPS 去 12 點對面的空隙，這一點是練習場自己的安排。）
+ *   左右都是「夾著一個標點」的空隙；兩名閒人 DPS 站在同一個空隙，只會點其中一人。
  * ===================================================================== */
 
-const CAGE = { R_T: 13, TOWER_R: 2.5, CAGE_R: 3 };
+const CAGE = { R_T: 12.5, TOWER_R: 4, CAGE_R: 4 };
 // 4 座塔：一個 3 格空隙＋2、2、1 格空隙（順序隨機）
 function cageTowers() {
   const gaps = [3].concat(shuffle([2, 2, 1]));
@@ -24,7 +24,7 @@ function cageTowers() {
   }
   return idx.sort((a, b) => a - b);
 }
-// 閒人的 12 點、左／右／對面空隙（角度）
+// 閒人的 12 點（最大空隙）與左／右空隙（角度）；左右只算夾著一個標點的空隙，塔緊鄰的那個縫不算
 function cageGaps(idx) {
   const gaps = idx.map((a, i) => {
     const b = idx[(i + 1) % 4];
@@ -32,7 +32,8 @@ function cageGaps(idx) {
     return { from: a, len, mid: norm360(a * 45 + (len * 45) / 2) };
   });
   const k = gaps.findIndex((g) => g.len === 3);
-  return { twelve: gaps[k].mid, right: gaps[(k + 1) % 4].mid, opp: gaps[(k + 2) % 4].mid, left: gaps[(k + 3) % 4].mid };
+  const two = [1, 2, 3].map((d) => gaps[(k + d) % 4]).filter((g) => g.len === 2);
+  return { twelve: gaps[k].mid, right: two[0].mid, left: two[1].mid };
 }
 
 function hellInACell(next) {
@@ -53,12 +54,12 @@ function hellInACell(next) {
     const G = cageGaps(rd.idx);
     const T0 = t;
     round++;
-    setCast(`笼中地狱（第 ${round} 輪）`, `${rd.soak.join('・')} 踩塔：坦補從 A 順時針、DPS 從 1 逆時針找塔`, 6);
+    setCast(`笼中地狱（第 ${round} 輪）`, `${rd.soak.join('・')} 踩塔：坦補從 A 順時針、DPS 從 1 逆時針找塔`, 6.2);
     advice = `踩塔組：坦補從 A 開始順時針（T 先）、DPS 從 1 開始逆時針（D4＞D3＞D2＞D1）。閒人：找兩座塔之間最大的空隙當 12 點（${dirName(G.twelve)}）。`;
     const towerMesh = [];
     Object.values(tw).forEach((p) => {
-      towerMesh.push(omen(ringMesh(p.x, p.z, CAGE.TOWER_R - 0.3, CAGE.TOWER_R, 0xff5a7a, 0.95, 0.1), 6.05));
-      towerMesh.push(omen(circleMesh(p.x, p.z, CAGE.TOWER_R, 0xff5a7a, 0.28, 0.09), 6.05));
+      towerMesh.push(omen(ringMesh(p.x, p.z, CAGE.TOWER_R - 0.3, CAGE.TOWER_R, 0xff5a7a, 0.95, 0.1), 6.25));
+      towerMesh.push(omen(circleMesh(p.x, p.z, CAGE.TOWER_R, 0xff5a7a, 0.28, 0.09), 6.25));
     });
     let mode = 'pre', marked = {};
     const freePos = (id) => {
@@ -68,20 +69,20 @@ function hellInACell(next) {
       const m = byId(id);
       if (m.tank) return posAt(G.twelve, 10);
       if (ROLE_INFO[id].sup) return posAt(G.left, 10);
-      return id === marked.D ? posAt(G.right, 10) : posAt(G.opp, 8);
+      return posAt(G.right + (fi % 2 ? 3 : -3), 10); // 兩名 DPS 站在一起
     };
     // 牢籠裡的人：往遠離扇形的方向扭一下
     const cagePos = (id) => {
       const p = tw[id];
       const a = angOfPt(p);
-      const aims = mode === 'spread' ? [G.twelve, G.left, G.right] : [G.twelve];
-      const near = aims.reduce((b, x) => (angDiff(x, a) < angDiff(b, a) ? x : b), aims[0]);
-      const sgn = norm360(a - near) <= 180 ? 1 : -1;
-      return add(add(p, dirOf(a + 90 * sgn), 2.1), dirOf(a), 0.9);
+      // T 的 100 度扇形（或分攤）在 12 點：塔就在旁邊的人往反方向挪一點，其他人站塔中間
+      if (angDiff(G.twelve, a) > 80) return p;
+      const sgn = norm360(a - G.twelve) <= 180 ? 1 : -1;
+      return add(p, dirOf(a + 90 * sgn), 1.3);
     };
     setPlan((m) => (rd.soak.includes(m.id) ? (m.cage ? cagePos(m.id) : tw[m.id]) : freePos(m.id)));
 
-    at(T0 + 6, () => {
+    at(T0 + 6.2, () => {
       if (state !== 'running') return;
       Object.entries(tw).forEach(([id, p]) => strongFlash(circleMesh(p.x, p.z, CAGE.TOWER_R, 0xff5a7a, 0.55)));
       const ok = judge(`笼中地狱（第 ${round} 輪踩塔）`, (m) => {
@@ -101,16 +102,18 @@ function hellInACell(next) {
         const m = byId(id);
         const p = tw[id];
         m.cage = { x: p.x, z: p.z, r: CAGE.CAGE_R };
-        addFx(ringMesh(p.x, p.z, CAGE.CAGE_R - 0.25, CAGE.CAGE_R, 0x9a1030, 0.95, 0.1), 10.8, false);
+        addFx(ringMesh(p.x, p.z, CAGE.CAGE_R - 0.25, CAGE.CAGE_R, 0x9a1030, 0.95, 0.1), 15, false);
       });
       const order = shuffle(['spread', 'stack']);
-      castCone(order[0], () => castCone(order[1], () => {
+      castCone(order[0], 2.1, () => castCone(order[1], 1.3, () => {
         rd.soak.forEach((id) => (byId(id).cage = null));
         after();
       }));
     });
     // 一次音速集聚／流散
-    const castCone = (kind, done) => {
+    // 讀條 5 秒，讀完 0.8 秒後判定；wait：讀條前的空檔（照實戰時間軸）
+    const castCone = (kind, wait, done) => at(t + wait, () => state === 'running' && castConeNow(kind, done));
+    const castConeNow = (kind, done) => {
       mode = kind;
       marked = {};
       const fm = free.map(byId);
@@ -130,7 +133,7 @@ function hellInACell(next) {
         advice = `分攤：閒人全部到 12 點（${dirName(G.twelve)}）；牢籠裡的人往遠離 12 點的方向扭，避免被扇形打到。`;
       }
       setPlan((m) => (rd.soak.includes(m.id) ? cagePos(m.id) : freePos(m.id)), 0.2);
-      at(t + 5, () => {
+      at(t + 5.8, () => {
         if (state !== 'running') return;
         const o = P(0, 0);
         if (kind === 'spread') {
@@ -144,11 +147,12 @@ function hellInACell(next) {
             strongFlash(coneMesh(o, c.a, c.half, 26, c.half > 30 ? 0xff4060 : 0xb070ff, 0.45));
           });
           const ok = judge('音速流散', (m) => {
-            const c = cones.find((c) => c.id !== m.id && inCone(m, o, c.a, c.half, 30));
+            const mate = free.includes(m.id) && !ROLE_INFO[m.id].sup; // 另一名閒人 DPS 可以和被點的 DPS 站一起
+            const c = cones.find((c) => c.id !== m.id && !(mate && c.id === marked.D) && inCone(m, o, c.a, c.half, 40));
             if (!c) return '';
             return m.cage
               ? `${who(m)} 在牢籠裡被 ${c.id} 的扇形打到（${where(m)}）：在牢籠裡往遠離扇形的方向扭一下。`
-              : `${who(m)} 被 ${c.id} 的${c.half > 30 ? '死刑' : '分散'}扇形打到（${where(m)}）：T 在 12 點、H 在左邊空隙、D 在右邊空隙，其他人別站在他們的方向上。`;
+              : `${who(m)} 被 ${c.id} 的${c.half > 30 ? '死刑' : '分散'}扇形打到（${where(m)}）：T 在 12 點、H 在左邊空隙、D 在右邊空隙（兩名 DPS 站一起），別站在他們的方向上。`;
           });
           if (ok) at(t + 0.3, done);
         } else {
@@ -157,7 +161,7 @@ function hellInACell(next) {
           clearStack(tg);
           strongFlash(coneMesh(o, a, 50, 26, 0xfff1a8, 0.45));
           const ok = judge('音速集聚', (m) => {
-            const inC = inCone(m, o, a, 50, 30);
+            const inC = inCone(m, o, a, 50, 40);
             if (m.cage && inC) return `${who(m)} 在牢籠裡被分攤扇形打到（${where(m)}）：往遠離 12 點的方向扭。`;
             if (!m.cage && !inC) return `${who(m)} 沒有進分攤（${where(m)}）：閒人全部到 12 點（${dirName(G.twelve)}）一起吃。`;
             return '';
@@ -168,19 +172,8 @@ function hellInACell(next) {
     };
   };
   runRound(R1, () =>
-    runRound(R2, () => {
-      setCast('延遲黑圈', '兩輪延遲爆炸的黑圈：走開', 4);
-      advice = '地上的黑圈會延遲爆炸，走開。';
-      const b1 = blackCircles(4, 4, '延遲黑圈（第一輪）');
-      const c1 = {};
-      setPlan((m) => (c1[m.id] = c1[m.id] || safeSpot(P(m.x, m.z), [b1.hazard])));
-      at(t + 4.5, () => {
-        if (state !== 'running') return;
-        const b2 = blackCircles(4, 4, '延遲黑圈（第二輪）');
-        const c2 = {};
-        setPlan((m) => (c2[m.id] = c2[m.id] || safeSpot(P(m.x, m.z), [b2.hazard])));
-        at(t + 4.3, () => state === 'running' && next());
-      });
-    }),
+    at(t + 0.8, () => state === 'running' && runRound(R2, () => {
+      pulse('延遲黑圈（第一輪）', 0.8, () => pulse('延遲黑圈（第二輪）', 0.1, next));
+    })),
   );
 }

@@ -16,7 +16,7 @@ function sawPhase(next) {
   const pairs = kind === '13' ? [[0, 2], [1, 3]] : [[0, 3], [1, 2]];
   const ids = ROLE_IDS;
   bossHome();
-  setCast('肆虐的尖嘯', '全屏 AOE：左右兩側地板被拆除，進入電鋸階段', 3);
+  setCast('肆虐的尖嘯', '全屏 AOE：左右兩側地板被拆除，進入電鋸階段', 5.9);
   advice = '場地會剩中間一長條，北邊會出現電鋸，往南邊集合。';
   setPlan((m) => P((ids.indexOf(m.id) % 4) * 3 - 4.5, 6 + Math.floor(ids.indexOf(m.id) / 4) * 2));
   // 電鋸模型：一排鋸齒
@@ -53,7 +53,7 @@ function sawPhase(next) {
     setArena('rect', { x0: -10, x1: 10, z0: z, z1: 20 });
   };
 
-  let T1 = t + 3;
+  const T1 = t + 5.9; // 換場地的時間；之後的間隔照實戰時間軸
   at(T1, () => {
     if (state !== 'running') return;
     screenFlash();
@@ -69,15 +69,15 @@ function sawPhase(next) {
 
   /* ---------- 前進 ---------- */
   const advance = (when, z) => {
-    at(when - 3, () => {
+    at(when - 5, () => {
       if (state !== 'running') return;
-      setCast('前進', `致命刑具往南推進一格：站在 z < ${z} 的人會被壓死`, 3);
+      setCast('前進', `致命刑具往南推進一格：站在 z < ${z} 的人會被壓死`, 5);
       advice = '電鋸要往前推了：離開最北邊那一格！';
       setPlan((m) => {
         const i = ROLE_IDS.indexOf(m.id);
         return P((i % 4) * 3 - 4.5, (z + 20) / 2 + (Math.floor(i / 4) - 0.5) * 2.5);
       });
-      omen(rectMesh(-10, 10, sawFront, z, 0x6a0020, 0.4, 0.08), 3.05);
+      omen(rectMesh(-10, 10, sawFront, z, 0x6a0020, 0.4, 0.08), 5.05);
     });
     at(when, () => {
       if (state !== 'running') return;
@@ -154,7 +154,7 @@ function sawPhase(next) {
         glow(p2, true);
         advice = `馬上穿到另一半、${l2.map((i) => i + 1).join('・')} 號那一列！`;
         setPlan((m) => add(P(SAW_LANES[lane2], zs2), jit(m)), 0.1);
-        at(t + 3.2, () => {
+        at(t + 3, () => {
           if (state !== 'running') return;
           glow(p2, false);
           setLean(null);
@@ -172,30 +172,30 @@ function sawPhase(next) {
     });
   };
 
-  advance(T1 + 4, -10);
-  wave(T1 + 11, 'NS', 1);
-  advance(T1 + 19, 0);
-  wave(T1 + 26, 'NS', 2);
-  advance(T1 + 34, 10);
-  wave(T1 + 41, 'EW', 3);
-  wave(T1 + 49, 'EW', 4);
+  advance(T1 + 7.2, -10);
+  wave(T1 + 14.4, 'NS', 1);
+  advance(T1 + 24.6, 0);
+  wave(T1 + 31.8, 'NS', 2);
+  advance(T1 + 41.9, 10);
+  wave(T1 + 49.1, 'EW', 3);
+  wave(T1 + 59.2, 'EW', 4);
   // 前進前的站位：南邊
   at(T1 + 0.2, () => setPlan((m) => P((ids.indexOf(m.id) % 4) * 3 - 4.5, 8 + Math.floor(ids.indexOf(m.id) / 4) * 3)));
-  at(T1 + 55, () => {
+  at(T1 + 64, () => {
     if (state !== 'running') return;
-    setCast('致命刑具', 'DPS 檢查：輸出足夠的話，第四次前進前電鋸就被打掉', 2);
+    setCast('致命刑具', 'DPS 檢查：輸出足夠的話，第四次前進前電鋸就被打掉', 5);
     advice = '';
     setLean(null);
   });
-  at(T1 + 57, () => {
+  at(T1 + 71.3, () => {
     if (state !== 'running') return;
     removeFx(saws);
     if (deadZone.mesh) removeFx(deadZone.mesh);
     bossHome();
-    setCast('肆虐的尖嘯', '全屏 AOE：場地恢復', 3);
+    setCast('肆虐的尖嘯', '全屏 AOE：場地恢復', 5.9);
     setPlan((m) => IDLE[m.id]);
   });
-  at(T1 + 60, () => {
+  at(T1 + 77.2, () => {
     if (state !== 'running') return;
     screenFlash();
     setArena('square');

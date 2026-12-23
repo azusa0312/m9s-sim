@@ -5,17 +5,17 @@
  * ===================================================================== */
 
 function killerVoice(next) {
-  raidwide(next, '魅亡之音', '全屏 AOE', 4);
+  raidwide(next, '魅亡之音', '全屏 AOE', 5);
 }
 
 /* ---------- 硬核之聲：點 1、2 仇的範圍死刑（附魔法易傷，重疊即死） ---------- */
-const HC_R = { normal: 5, big: 13 };
+const HC_R = { normal: 6, big: 15 };
 function hardcore(next) {
   bossHome();
   const big = enhanced();
   const r = big ? HC_R.big : HC_R.normal;
   const spot = big
-    ? { MT: P(-11, -12), ST: P(11, -12) }
+    ? { MT: posAt(315, 18.5), ST: posAt(45, 18.5) }
     : { MT: P(-6, -11), ST: P(6, -11) };
   const tanks = [byId('MT'), byId('ST')];
   setCast(big ? '硬核之聲・強化' : '硬核之聲', big ? '雙 T 超大範圍死刑：坦克分別去西北、東北角落' : '雙 T 範圍死刑：MT 左、ST 右，在場地北側分開', 5);
@@ -37,10 +37,24 @@ function hardcore(next) {
     });
     judge(big ? '硬核之聲・強化' : '硬核之聲', (m) => {
       const hits = tanks.filter((tk) => dist(tk, m) <= r);
-      if (m.tank && hits.length > 1) return `${who(m)} 被兩個死刑重疊打到（${where(m)}）：MT、ST 要分開到 ${r * 2} 公尺以上。`;
-      if (!m.tank && hits.length) return `${who(m)} 被 ${hits[0].id} 的死刑打到（${where(m)}）：死刑範圍半徑約 ${r} 公尺，非坦克要離坦克遠一點（到南邊）。`;
+      if (m.tank && hits.length > 1) return `${who(m)} 被兩個死刑重疊打到（${where(m)}）：MT、ST 要離開 ${r} 公尺以上。`;
+      if (!m.tank && hits.length) return `${who(m)} 被 ${hits[0].id} 的死刑打到（${where(m)}）：死刑範圍半徑 ${r} 公尺，非坦克要離坦克遠一點（到南邊）。`;
       return '';
-    }) && next();
+    }) && (ARENA.shape === 'round' ? pulse('硬核之聲後的黑圈', 0.9, next) : next());
+  });
+}
+
+/* ---------- 黑圈（圓形場地限定）：wait 秒後出現 8 個，再 4 秒爆炸 ---------- */
+function pulse(label, wait, next) {
+  setPlan((m) => arenaClamp({ x: IDLE[m.id].x, z: IDLE[m.id].z }));
+  at(t + wait, () => {
+    if (state !== 'running') return;
+    setCast('延遲黑圈', '8 個黑圈延遲爆炸：走開', 4);
+    advice = '地上的黑圈（半徑 5）會延遲爆炸，走到沒有黑圈的地方。';
+    const bc = blackCircles(BLACK_N, 4, label);
+    const cache = {};
+    setPlan((m) => (cache[m.id] = cache[m.id] || safeSpot(P(m.x, m.z), [bc.hazard])), 0.2);
+    at(t + 4.1, () => state === 'running' && next());
   });
 }
 
@@ -54,7 +68,7 @@ function brutalRain(next, n) {
   const ids = ROLE_IDS;
   setPlan((m) => (m === tg ? P(0, 5) : add(P(0, 5), dirOf(ids.indexOf(m.id) * 45), 1.4)));
   const hit = (k) =>
-    at(t + (k === 0 ? 5 : 1.1), () => {
+    at(t + (k === 0 ? 5 : 1), () => {
       if (state !== 'running') return;
       if (!stackHit(`粗暴之雨（第 ${k + 1} 段）`, tg, 8)) return;
       if (k + 1 < n) return hit(k + 1);
@@ -71,7 +85,7 @@ function halfMoon(next, opt = {}) {
   const lean = opt.s || (variant('moonVar', ['E', 'W']) === 'E' ? P(1, 0) : P(-1, 0));
   const o = opt.o || P(0, 0);
   if (!opt.o) {
-    placeBoss(lean.x * 2, lean.z * 2, 180);
+    placeBoss(0, 0, 180); // 王固定在場中，分界線通過場中；身體飄向先安全的那一側
   }
   setLean(lean);
   const c = big ? -TARGET_R : 0;
@@ -102,7 +116,7 @@ function halfMoon(next, opt = {}) {
     if (!ok) return;
     advice = '馬上對穿到另一側！';
     setPlan((m) => spread(m, -1), 0.1);
-    at(t + 2.6, () => {
+    at(t + 3, () => {
       if (state !== 'running') return;
       strongFlash(halfMesh(ob, lean, c, 0xff8a3a, 0.5));
       setLean(null);
@@ -116,30 +130,23 @@ function halfMoon(next, opt = {}) {
 
 /* ---------- 轉場 AOE ---------- */
 function crowdKill(next) {
-  raidwide(next, '全場殺傷', '全屏 AOE，王吸收以太：以太增強 +4 層', 4, () => (ether += 4));
+  raidwide(next, '全場殺傷', '全屏 AOE，王吸收以太：以太增強 +4 層', 5.8, () => (ether += 4));
 }
 // 致命的閉幕曲：場地變圓形，同時出現延遲爆炸的黑圈
 function finaleFatale(next) {
   bossHome();
-  setCast('致命的閉幕曲', '全屏 AOE：場地變成圓形，躲開延遲黑圈', 4);
+  setCast('致命的閉幕曲', '全屏 AOE：場地變成圓形，躲開延遲黑圈', 6.1);
   advice = '場地會變圓形；地上的黑圈會延遲爆炸，走開。';
   setPlan((m) => arenaClamp({ x: IDLE[m.id].x, z: IDLE[m.id].z }));
-  at(t + 4, () => {
+  at(t + 6.1, () => {
     if (state !== 'running') return;
     screenFlash();
     setArena('round');
-    const bc = blackCircles(5, 4, '延遲黑圈');
-    const cache = {};
-    setPlan((m) => (cache[m.id] = cache[m.id] || safeSpot(IDLE[m.id], [bc.hazard])));
-    at(t + 4.3, () => state === 'running' && next());
+    pulse('延遲黑圈', 0.9, next);
   });
 }
 function insatiable(next) {
-  raidwide(next, '貪欲無厭', '全屏 AOE：場地恢復成方形', 4, () => setArena('square'));
-}
-// 肆虐的尖嘯（恢復場地；進入電鋸／凶器階段的寫在各自檔案）
-function screechRestore(next) {
-  raidwide(next, '肆虐的尖嘯', '全屏 AOE：場地恢復', 3, () => setArena('square'));
+  raidwide(next, '貪欲無厭', '全屏 AOE：場地恢復成方形', 6, () => setArena('square'));
 }
 function finaleEnrage(next) {
   raidwide(
@@ -149,7 +156,7 @@ function finaleEnrage(next) {
     },
     '致命的閉幕曲',
     '狂暴：讀完全滅',
-    5,
+    10,
   );
 }
 
@@ -157,19 +164,19 @@ function finaleEnrage(next) {
 function bloodyScratch(next) {
   bossHome();
   const phi0 = rand(8) * 45;
-  setCast('嗜血抓挠', '5 連交錯扇形：每次打完就穿進剛打完的扇形', 4);
+  setCast('嗜血抓挠', '5 連交錯扇形：每次打完就穿進剛打完的扇形', 3);
   advice = '靠近王比較好躲：每一下打完，走進剛剛被打的那一片扇形。';
   const ids = ROLE_IDS;
   const spotFor = (m, k) => {
     const base = m.tank ? 0 : 180;
     const a = scratchSafe(phi0, k, base + (ids.indexOf(m.id) % 2 ? 23 : -23));
-    return posAt(a, 5 + (ids.indexOf(m.id) % 4) * 0.7);
+    return posAt(a, 5.5 + (ids.indexOf(m.id) % 4) * 0.7);
   };
   let k = 0;
   setPlan((m) => spotFor(m, k));
-  omen(scratchMesh(phi0, 0, 0.25), 4.05);
+  omen(scratchMesh(phi0, 0, 0.25), 3.05);
   const hit = () =>
-    at(t + (k === 0 ? 4 : 2), () => {
+    at(t + (k === 0 ? 3 : SCR_T[k] - SCR_T[k - 1]), () => {
       if (state !== 'running') return;
       strongFlash(scratchMesh(phi0, k, 0.5));
       const ok = judge(`嗜血抓挠（第 ${k + 1} 下）`, (m) =>
