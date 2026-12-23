@@ -287,10 +287,12 @@ function setLean(dirW) {
   const pv = bossParts.pivot;
   if (!dirW) {
     pv.rotation.set(0, 0, 0);
+    pv.position.set(0, 0, 0);
     return;
   }
   const th = boss.rotation.y,
     lx = Math.cos(th) * dirW.x - Math.sin(th) * dirW.z,
     lz = Math.sin(th) * dirW.x + Math.cos(th) * dirW.z;
   pv.rotation.set(lz * 0.4, 0, -lx * 0.4);
+  pv.position.set(lx * 2.5, 0, lz * 2.5); // 整個人也飄到那一側，看得比較清楚
 }

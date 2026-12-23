@@ -80,7 +80,7 @@ function clearStack(m) {
   m._stackRing = null;
 }
 // 一次分攤判定：tg 周圍 r 內至少 need 人
-function stackHit(title, tg, need, r = 3.2) {
+function stackHit(title, tg, need, r = 6) {
   strongFlash(circleMesh(tg.x, tg.z, r, 0xfff1a8, 0.55));
   const n = members.filter((o) => dist(o, tg) <= r).length;
   if (n >= need) return true;
@@ -91,13 +91,14 @@ function stackHit(title, tg, need, r = 3.2) {
 }
 
 /* ---------- 隨機延遲黑圈（閉幕曲、笼中地狱之後的小 AOE） ---------- */
-const BLACK_R = 4.5;
+const BLACK_R = 5;
+const BLACK_N = 8; // 一組 8 個，讀條 4 秒
 function blackCircles(n, delay, label) {
   const spots = [];
   let guard = 0;
   while (spots.length < n && guard++ < 400) {
     const p = ARENA.shape === 'round' ? posAt(Math.random() * 360, 4 + Math.random() * 14) : P(Math.random() * 36 - 18, Math.random() * 36 - 18);
-    if (!inArena(p) || spots.some((s) => dist(s, p) < 8)) continue;
+    if (!inArena(p) || spots.some((s) => dist(s, p) < 7)) continue;
     spots.push(p);
   }
   spots.forEach((s) => omen(circleMesh(s.x, s.z, BLACK_R, 0x220010, 0.75, 0.08), delay + 0.05));
@@ -158,8 +159,9 @@ function batModel(scale = 1) {
   return root;
 }
 
-/* ---------- 嗜血抓挠：從王身上打出 8 道 22.5 度扇形，每次轉 22.5 度（兩組交錯） ---------- */
-const SCR_HALF = 11.25;
+/* ---------- 嗜血抓挠：從王身上打出 8 道 30 度扇形，每次轉 22.5 度（安全的縫只有 15 度寬） ---------- */
+const SCR_HALF = 15;
+const SCR_T = [0, 2.35, 4.65, 6.95, 9.25]; // 5 下的時間（以第一下為 0）
 // 第 k 下打的扇形中心角（8 個）
 const scratchSet = (phi0, k) => Array.from({ length: 8 }, (_, j) => norm360(phi0 + k * 22.5 + j * 45));
 function scratchMesh(phi0, k, op) {
