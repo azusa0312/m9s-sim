@@ -57,8 +57,9 @@ function updatePlayer(dt) {
     fz = -Math.cos(camYaw),
     rx = Math.cos(camYaw),
     rz = -Math.sin(camYaw);
-  player.x += (fx_ * f + rx * r) * SPEED * dt;
-  player.z += (fz * f + rz * r) * SPEED * dt;
+  const spd = SPEED * (sprintLeft() > 0 ? SPRINT.rate : 1);
+  player.x += (fx_ * f + rx * r) * spd * dt;
+  player.z += (fz * f + rz * r) * spd * dt;
   clampArena(player);
 }
 function updateNpcs(dt) {
@@ -122,6 +123,97 @@ function updateMeHud() {
     (state === 'running' && ether > 0 ? `<span class="deb eth">王：以太增強 ${ether} 層${ether >= 8 ? '（強化）' : ''}</span>` : '');
   $('meRec').textContent = `通過 ${stats.clears} / 嘗試 ${stats.tries}`;
 }
+/* ---------- 遊戲 HUD ---------- */
+function buildPartyList() {
+  var el = $('partyList');
+  if (!el) return;
+  el.innerHTML = '';
+  ['MT','ST','H1','H2','D1','D2','D3','D4'].forEach(function(id) {
+    var info = ROLE_INFO[id];
+    var m = byId(id);
+    var div = document.createElement('div');
+    div.className = 'pt-row' + (m && m.isPlayer ? ' pt-me' : '');
+    div.id = 'pt-' + id;
+    var jc = info.tank ? 'tank' : (info.sup && !info.tank ? 'heal' : 'dps');
+    div.innerHTML = '<span class="pt-job ' + jc + '">' + id + '</span><span class="pt-hp"><span class="pt-fill"></span></span>';
+    el.appendChild(div);
+  });
+}
+function updatePartyList() {
+  if (!members.length) return;
+  members.forEach(function(m) {
+    var el = document.getElementById('pt-' + m.id);
+    if (el) el.classList.toggle('pt-dead', m.dead);
+  });
+}
+function showGameHud() {
+  var el = $('gameHud');
+  if (el) el.hidden = false;
+}
+function hideGameHud() {
+  var el = $('gameHud');
+  if (el) el.hidden = true;
+}
+function drawMinimap() {
+  var cv = $('minimap');
+  if (!cv || !cv.offsetWidth) return;
+  var g = cv.getContext('2d');
+  var W = cv.width, H = cv.height;
+  var S = W / 48;
+  var cx = W / 2, cy = H / 2;
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = 'rgba(13,5,24,0.85)';
+  g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(255,90,160,0.6)';
+  g.lineWidth = 1.5;
+  if (ARENA.shape === 'round') {
+    g.beginPath();
+    g.arc(cx, cy, ROUND_R * S, 0, Math.PI * 2);
+    g.stroke();
+  } else {
+    g.strokeRect(cx + ARENA.x0 * S, cy + ARENA.z0 * S, (ARENA.x1 - ARENA.x0) * S, (ARENA.z1 - ARENA.z0) * S);
+  }
+  Object.entries(WAYMARKS).forEach(function(e) {
+    var w = e[1];
+    g.fillStyle = w.col + '88';
+    g.beginPath();
+    g.arc(cx + w.x * S, cy + w.z * S, 2.5, 0, Math.PI * 2);
+    g.fill();
+  });
+  if (boss.visible) {
+    g.fillStyle = '#ff4a6a';
+    g.beginPath();
+    g.arc(cx + bossSt.x * S, cy + bossSt.z * S, 4, 0, Math.PI * 2);
+    g.fill();
+  }
+  members.forEach(function(m) {
+    if (m.dead) return;
+    var mx = cx + m.x * S, mz = cy + m.z * S;
+    if (m.isPlayer) {
+      g.fillStyle = '#e9c46a';
+      g.beginPath();
+      g.arc(mx, mz, 3.5, 0, Math.PI * 2);
+      g.fill();
+    } else {
+      g.fillStyle = '#' + ROLE_INFO[m.id].col.toString(16).padStart(6, '0') + 'cc';
+      g.beginPath();
+      g.arc(mx, mz, 2, 0, Math.PI * 2);
+      g.fill();
+    }
+  });
+  g.fillStyle = '#ff5a5a';
+  g.font = 'bold 10px sans-serif';
+  g.textAlign = 'center';
+  g.fillText('N', cx, 10);
+}
+function updateSprintHud() {
+  const left = sprintLeft(),
+    wait = sprintWait();
+  $('sprint').classList.toggle('on', left > 0);
+  $('sprint').classList.toggle('wait', left <= 0 && wait > 0);
+  $('sprintCd').textContent = left > 0 ? Math.ceil(left) : wait > 0 ? Math.ceil(wait) : '';
+}
+
 function updateCamera() {
   const tx = player.x,
     tz = player.z,
@@ -169,6 +261,9 @@ function render() {
   updateHint();
   updateCastHud();
   updateMeHud();
+  updatePartyList();
+  drawMinimap();
+  updateSprintHud();
   renderer.render(scene, camera);
 }
 

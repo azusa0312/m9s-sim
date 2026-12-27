@@ -20,7 +20,9 @@ const APP_FILES = [
   'js/mechanics/batdance.js', // 血蝠死斗
   'js/steps.js', // 機制順序清單
   'js/input.js', // 鍵盤、滑鼠、觸控
-  'js/main.js', // 每幀更新與主迴圈（最後載入）
+  'js/main.js', // 每幀更新與主迴圈
+  'js/boss_data.js', // 王的模型資料（由 model/vamp.py 產生）
+  'js/boss_model.js', // 用模型取代簡易造型的王
 ];
 
 /* 顯示無法繼續的錯誤，並停止載入後面的檔案 */
@@ -61,9 +63,20 @@ function loadThree(done) {
   })();
 }
 
+/* 本機專用的外觀覆蓋（local/ 不進 git）：只在直接開檔或 localhost 時嘗試，沒有就算了 */
+const LOCAL_FILES = ['local/vamp_data.js', 'local/vamp_local.js'];
+function loadLocal(files) {
+  if (!files.length || !(location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(location.hostname))) return;
+  const sc = document.createElement('script');
+  sc.src = files[0];
+  sc.onload = () => loadLocal(files.slice(1));
+  document.body.appendChild(sc);
+}
+
 /* 一個接一個載入（保持順序）；任何一個失敗就停下並顯示訊息 */
 function loadApp(files) {
-  if (window.__stopped || !files.length) return;
+  if (window.__stopped) return;
+  if (!files.length) return loadLocal(LOCAL_FILES);
   const sc = document.createElement('script');
   sc.src = files[0];
   sc.onload = () => loadApp(files.slice(1));

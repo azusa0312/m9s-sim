@@ -80,6 +80,18 @@ function renderTl() {
   if (now) now.scrollIntoView({ block: 'nearest' });
 }
 
+/* ---------- 衝刺 ---------- */
+// 移動速度倍率、持續秒數、冷卻秒數
+const SPRINT = { rate: 1.3, len: 10, cd: 60 };
+let sprintAt = -Infinity; // 上次發動的時間（跟著 t 走）
+const sprintLeft = () => (state === 'running' ? Math.max(0, sprintAt + SPRINT.len - t) : 0);
+const sprintWait = () => (state === 'running' ? Math.max(0, sprintAt + SPRINT.cd - t) : 0);
+function useSprint() {
+  // 自動模式由程式走位，不能用衝刺
+  if (state !== 'running' || !player || player.dead || autoOn() || sprintWait() > 0) return;
+  sprintAt = t;
+}
+
 function placeIdle() {
   buildMembers(cfg.role);
   members.forEach((m) => {
@@ -108,8 +120,11 @@ function start() {
   finishNote = '';
   planFn = null;
   t = 0;
+  sprintAt = -Infinity;
   state = 'running';
   placeIdle();
+  if (typeof buildPartyList === 'function') buildPartyList();
+  if (typeof showGameHud === 'function') showGameHud();
   $('banner').hidden = true;
   $('cast').hidden = true;
   $('panel').open = false;
@@ -136,6 +151,15 @@ function start() {
 }
 
 /* ---------- 結果 ---------- */
+function backToSettings() {
+  state = 'idle';
+  $('banner').hidden = true;
+  $('panel').open = true;
+  resetWorld();
+  readCfg();
+  placeIdle();
+  if (typeof hideGameHud === 'function') hideGameHud();
+}
 function fail(title, reasons) {
   if (state !== 'running') return;
   state = 'done';
@@ -147,7 +171,7 @@ function fail(title, reasons) {
   const b = $('banner');
   b.className = 'hud box ng';
   b.hidden = false;
-  b.innerHTML = `<h2>${title} 失敗</h2>${reasons.map((r) => `<p>${r}</p>`).join('')}<p class="sub">按 Enter 再來一次</p>`;
+  b.innerHTML = `<h2>${title} 失敗</h2>${reasons.map((r) => `<p>${r}</p>`).join('')}<div class="banner-btns"><button class="btn-retry" onclick="start()">再來一次</button><button class="btn-back" onclick="backToSettings()">回設定</button></div>`;
   $('cast').hidden = true;
   updateMeHud();
 }
@@ -160,7 +184,7 @@ function finish(title) {
   const b = $('banner');
   b.className = 'hud box ok';
   b.hidden = false;
-  b.innerHTML = `<h2>${title}</h2>${finishNote ? `<p>${finishNote}</p>` : ''}<p class="sub">按 Enter 再來一次</p>`;
+  b.innerHTML = `<h2>${title}</h2>${finishNote ? `<p>${finishNote}</p>` : ''}<div class="banner-btns"><button class="btn-retry" onclick="start()">再來一次</button><button class="btn-back" onclick="backToSettings()">回設定</button></div>`;
   $('cast').hidden = true;
   members.forEach((m) => setTag(m, ''));
   updateMeHud();

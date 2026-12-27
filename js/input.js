@@ -1,5 +1,5 @@
 /* =====================================================================
- * 輸入：鍵盤（WASD 移動、空白鍵跳躍、Enter 開始）、滑鼠拖曳視角、滾輪縮放、手機虛擬搖桿
+ * 輸入：鍵盤（WASD 移動、空白鍵跳躍、1 衝刺、Enter 開始）、滑鼠拖曳視角、滾輪縮放、手機虛擬搖桿
  * ===================================================================== */
 
 const keys = {};
@@ -14,6 +14,7 @@ addEventListener('keydown', (e) => {
     else if (!e.repeat) start();
     return;
   }
+  if (e.code === 'Digit1' || e.code === 'Numpad1') useSprint();
   keys[e.code] = true;
 });
 addEventListener('keyup', (e) => {
@@ -26,6 +27,8 @@ $('go').addEventListener('click', (e) => {
   e.currentTarget.blur();
   start();
 });
+
+$('sprint').addEventListener('pointerdown', useSprint);
 
 let camYaw = 0,
   camPitch = 0.72,

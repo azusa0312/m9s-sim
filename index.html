@@ -113,7 +113,7 @@
     </div>
 
     <div id="help" class="hud box">
-      <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動　<kbd>空白</kbd> 跳躍　拖曳 轉視角　滾輪
+      <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動　<kbd>空白</kbd> 跳躍　<kbd>1</kbd> 衝刺　拖曳 轉視角　滾輪
       縮放　<kbd>Enter</kbd>
       開始／重來
     </div>
@@ -127,6 +127,20 @@
       </p>
       <p class="sub">其他 7 人由 NPC 照攻略走位，你只控制自己。站錯會立刻停下並說明原因。</p>
       <p class="sub">按「開始」或 Enter（空白鍵也可以開始，進行中空白鍵是跳躍）。</p>
+    </div>
+
+    <!-- 遊戲 HUD：隊伍列表、小地圖、技能欄 -->
+    <div id="gameHud" hidden>
+      <div id="partyList" class="hud box"></div>
+      <canvas id="minimap" class="hud" width="160" height="160"></canvas>
+      <div id="skillbar" class="hud">
+        <div id="sprint" class="sk-slot" title="衝刺：移動速度 +30%，持續 10 秒，冷卻 60 秒（自動模式不能用）">
+          <div class="sk-icon sk-sprint-icon"></div>
+          <div class="sk-label">衝刺</div>
+          <div id="sprintCd" class="sk-cd"></div>
+          <div class="sk-key">1</div>
+        </div>
+      </div>
     </div>
 
     <div id="joy" class="hud" hidden><div id="knob"></div></div>
