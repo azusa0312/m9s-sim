@@ -107,6 +107,7 @@ function resetWorld() {
   clearFx();
   setArena('square');
   bossHome();
+  animReset();
   ether = 0;
 }
 
@@ -178,6 +179,7 @@ function fail(title, reasons) {
 function finish(title) {
   if (state !== 'running') return;
   state = 'done';
+  bossAnim.free = true; // 讓王把最後一個動作做完
   stats.tries++;
   stats.clears++;
   saveStats();

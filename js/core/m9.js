@@ -6,10 +6,13 @@
 /* ---------- 王的位置與朝向 ---------- */
 const bossSt = { x: 0, z: 0, face: 180 };
 function placeBoss(x, z, face = bossSt.face) {
+  const { x: x0, z: z0 } = bossSt,
+    r0 = boss.rotation.y;
   Object.assign(bossSt, { x, z, face });
   boss.position.set(x, 0, z);
   const d = dirOf(face);
   boss.rotation.y = Math.atan2(d.x, d.z);
+  animBossMoved(x - x0, z - z0, r0 - boss.rotation.y); // 畫面上飛過去，不瞬間移動
 }
 const bPos = () => ({ x: bossSt.x, z: bossSt.z });
 function bossHome() {
@@ -36,8 +39,9 @@ let ether = 0;
 const enhanced = () => ether >= 8;
 
 /* ---------- 全體 AOE（可附帶換場地） ---------- */
-function raidwide(next, name, sub, len, onHit) {
+function raidwide(next, name, sub, len, onHit, anim = animScream) {
   bossHome();
+  anim(t + len);
   setCast(name, sub, len);
   advice = '全體 AOE，不用移動（治療注意血量、開團減）。';
   setPlan((m) => arenaClamp({ x: IDLE[m.id].x, z: IDLE[m.id].z }));
