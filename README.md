@@ -40,6 +40,7 @@ M9S（AAC Heavyweight M1 (Savage)，致命美人 Vamp Fatale）的 3D 機制練�
 - 齒輪、電鋸的速度（每秒約 4 公尺）與在場外折返的時間，是從影片量的。
 - 蝙蝠轉圈的起訖時間、十字／叉字的分配（這裡完全隨機）、黑圈的位置。
 - 碰到齒輪、電鋸、電杖雷圈，以及離蝙蝠太遠，實戰是受傷／減益，這裡直接算失敗。
+- 王的技能動作是參考影片自己做的，不是原作動畫；吸收以太後身旁的血球，層數越高越大。
 - 刺球、電杖、牢籠不用真的打：電杖雷圈 9 秒後消失，牢籠會在下一輪塔出現前打開。電鋸階段王固定不會提早下來。
 
 ## 檔案結構
@@ -50,9 +51,10 @@ css/style.css
 three.min.js           Three.js r152
 js/boot.js             載入順序
 js/core/constants.js   職能、分組、場標、幾何
-js/core/scene.js       會變形的地板（方形／長條／圓形）、王（致命美人）
+js/core/scene.js       哥德鬥技場背景、會變形的地板（方形／長條／圓形）、場標、王（致命美人）
 js/core/visuals.js     範圍圖形、特效
-js/core/members.js     8 名隊員
+js/core/anim.js        王的技能動畫與出手特效（只改畫面，不影響判定）
+js/core/members.js     8 名隊員（職能武器、頭上職能圖示牌）
 js/core/engine.js      時間軸引擎、設定、成功／失敗
 js/core/m9.js          共用零件（全體 AOE、分攤、延遲黑圈、蝙蝠、交錯扇形）
 js/mechanics/basic.js  魅亡之音、硬核之聲、粗暴之雨、月之半相、轉場 AOE、嗜血抓挠
