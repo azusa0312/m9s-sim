@@ -223,6 +223,10 @@ function updateCamera() {
     Math.sin(camPitch) * camDist + 1 + player.y * 0.5,
     tz + Math.cos(camYaw) * cp * camDist,
   );
+  // 王出手時的鏡頭震動
+  const k = bossAnim.shake * 0.35;
+  camera.position.x += (Math.random() - 0.5) * k;
+  camera.position.y += (Math.random() - 0.5) * k;
   camera.lookAt(tx, 1.8 + player.y * 0.5, tz);
 }
 
@@ -237,11 +241,14 @@ function simulate(dt) {
     }
     if (state === 'running') ticks = ticks.filter((fn) => !fn());
   }
+  updateBossAnim(dt);
+  updateScene(dt);
   updatePlayer(dt);
   updateNpcs(dt);
   members.forEach((m) => {
     updateJump(m, dt);
     m.obj.position.set(m.x, m.y, m.z);
+    animateMember(m, dt);
   });
   for (let i = fx.length - 1; i >= 0; i--) {
     const f = fx[i];

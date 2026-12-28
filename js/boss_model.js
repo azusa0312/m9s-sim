@@ -39,30 +39,41 @@
   }
   model.scale.setScalar(SCALE);
   bossParts.pivot.children.forEach((c) => (c.visible = false));
-  bossParts.pivot.add(model);
+  const mover = new T.Group(); // 動畫的整體位移與轉身（見 js/core/anim.js）
+  mover.add(model);
+  bossParts.pivot.add(mover);
 
-  // 待機：呼吸、拍翅、衣擺晃動；讀條時舉手張翅
-  let raise = 0,
-    last = performance.now();
-  function animate() {
-    const now = performance.now(),
-      s = now / 1000,
-      dt = Math.min(0.1, (now - last) / 1000);
-    last = now;
-    const goal = state !== 'idle' && cast ? 1 : 0;
-    raise += (goal - raise) * Math.min(1, dt * 6);
-    const flap = Math.sin(s * 2.2) * (0.1 + 0.05 * raise) + 0.18 * raise;
-    parts.wingL.rotation.y = -flap;
-    parts.wingR.rotation.y = flap;
-    parts.coatL.rotation.x = parts.coatR.rotation.x = Math.sin(s * 1.6) * 0.04;
-    parts.body.position.y = D.parts.body.pivot[1] + Math.sin(s * 1.8) * 0.8;
-    parts.head.rotation.x = -0.08 * raise;
-    parts.armL.rotation.z = 0.9 * raise;
-    parts.armR.rotation.z = -0.5 * raise;
+  // 手腳原本的擺姿 → 自然垂下（-y）要轉多少；動作都以垂下為基準，左右才能對稱
+  const piv = (n) => new T.Vector3(...D.parts[n].pivot);
+  const DOWN = new T.Vector3(0, -1, 0);
+  const toDown = (v) => new T.Quaternion().setFromUnitVectors(v.clone().normalize(), DOWN);
+  const rest = {},
+    glow = {};
+  const glowTex = makeCanvas(64, 64, (g) => {
+    const r = g.createRadialGradient(32, 32, 2, 32, 32, 32);
+    r.addColorStop(0, 'rgba(255,240,245,1)');
+    r.addColorStop(0.3, 'rgba(255,90,140,.75)');
+    r.addColorStop(1, 'rgba(255,40,100,0)');
+    g.fillStyle = r;
+    g.fillRect(0, 0, 64, 64);
+  });
+  for (const s of ['L', 'R']) {
+    rest['arm' + s] = toDown(piv('fore' + s).sub(piv('arm' + s)));
+    // 手的位置：前臂裡離手肘最遠的點往回縮一點
+    const hand = new T.Vector3(),
+      p = new T.Vector3();
+    parts['fore' + s].children.forEach((m) => {
+      const a = m.geometry.attributes.position;
+      for (let i = 0; i < a.count; i++) if (p.fromBufferAttribute(a, i).lengthSq() > hand.lengthSq()) hand.copy(p);
+    });
+    rest['fore' + s] = toDown(hand);
+    glow[s] = new T.Sprite(
+      new T.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending }),
+    );
+    glow[s].position.copy(hand).multiplyScalar(0.8);
+    glow[s].renderOrder = 12;
+    glow[s].visible = false;
+    parts['fore' + s].add(glow[s]);
   }
-  const draw = render;
-  render = function () {
-    animate();
-    draw();
-  };
+  bossParts.rig = { mover, parts, rest, glow };
 })();

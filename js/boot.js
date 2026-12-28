@@ -6,9 +6,10 @@
 
 const APP_FILES = [
   'js/core/constants.js', // 常數、職能、場標、幾何判定
-  'js/core/scene.js', // 渲染器、相機、會變形的地板、王
+  'js/core/scene.js', // 渲染器、相機、哥德鬥技場、會變形的地板、場標、王
   'js/core/visuals.js', // 共用圖形與特效
-  'js/core/members.js', // 8 名隊員
+  'js/core/anim.js', // 王的動畫與出手特效
+  'js/core/members.js', // 8 名隊員（角色模型、頭上職能圖示牌）
   'js/core/engine.js', // 設定、時間軸引擎、成功／失敗
   'js/core/m9.js', // M9S 共用零件
   'js/mechanics/basic.js', // 魅亡之音、硬核之聲、粗暴之雨、月之半相、轉場 AOE、嗜血抓挠
