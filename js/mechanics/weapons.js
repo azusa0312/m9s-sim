@@ -89,6 +89,7 @@ function navRoute(m, goal, blockedAt, extra) {
 
 function weaponsPhase(next) {
   bossHome();
+  animScream(t + 5.9, 1.2);
   setCast('肆虐的尖嘯', '全屏 AOE：場地變成長條，進入凶器階段', 5.9);
   advice = '場地會剩中間兩欄；角落會出現齒輪、格子線上有電鋸，碰到會吃裂傷。';
   const ids = ROLE_IDS;
@@ -243,6 +244,7 @@ function weaponsPhase(next) {
       T0 = TH - 7;
     at(T0, () => {
       if (state !== 'running') return;
+      animCommand(TH);
       setCast(`死刑塔＋黑圈（第 ${k + 1} 輪）`, 'MT 踩北側塔、ST 踩南側塔；其他人到中間格子、避開黑圈', 7);
       advice = 'MT 北塔、ST 南塔，D1 跟 MT、D2 跟 ST；H1 H2 D3 D4 在中間沒有黑圈的格子。隨時看齒輪走哪條跑道、電鋸在哪。';
       Object.entries(rd.towers).forEach(([id, p]) => {
@@ -313,6 +315,7 @@ function weaponsPhase(next) {
     if (k < 2) {
       at(TH + 4, () => {
         if (state !== 'running') return;
+        animScream(TH + 9);
         setCast('魅亡之音', '全屏 AOE：不用移動，繼續閃齒輪和電鋸', 5);
       });
       at(TH + 9, () => state === 'running' && screenFlash());
@@ -321,6 +324,7 @@ function weaponsPhase(next) {
   const TEnd = T1 + 72.4;
   at(TEnd - 5.9, () => {
     if (state !== 'running') return;
+    animScream(TEnd, 1.2);
     setCast('肆虐的尖嘯', '全屏 AOE：場地恢復，清除所有凶器', 5.9);
     advice = '撐到場地恢復，齒輪和電鋸還在動。';
   });

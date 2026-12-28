@@ -95,6 +95,7 @@ function vampStomp(next) {
 
   bossHome();
   moveBoss(0, 0, 0.8);
+  animStomp(T0c);
   setCast('血魅的靴踏音', '鋼鐵 → 光圈往外擴散：碰到蝙蝠和你都會爆炸', 5);
   advice = '雙 T 在 A1B2 半場、D1D2 在 3CD4 半場，找內環蝙蝠的初始位置；遠程避開中環蝙蝠，等中環炸完往場中走、途中撞圈。';
   members.forEach((m) => {

@@ -22,6 +22,7 @@ function hardcore(next) {
   advice = big
     ? '強化版死刑範圍非常大：MT 去西北、ST 去東北，其他人全部到南邊。'
     : 'MT 去北側偏左、ST 去北側偏右，兩個死刑不能重疊；其他人到南邊。';
+  animHardcore(t + 5, tanks);
   tanks.forEach((m) => setTag(m, '死刑', '#ff8080'));
   const others = ROLE_IDS.filter((id) => id !== 'MT' && id !== 'ST');
   setPlan((m) => {
@@ -51,6 +52,7 @@ function pulse(label, wait, next) {
     if (state !== 'running') return;
     setCast('延遲黑圈', '8 個黑圈延遲爆炸：走開', 4);
     advice = '地上的黑圈（半徑 5）會延遲爆炸，走到沒有黑圈的地方。';
+    animClench(t + 4);
     const bc = blackCircles(BLACK_N, 4, label);
     const cache = {};
     setPlan((m) => (cache[m.id] = cache[m.id] || safeSpot(P(m.x, m.z), [bc.hazard])), 0.2);
@@ -63,6 +65,7 @@ function brutalRain(next, n) {
   bossHome();
   const tg = byId(pick(['H1', 'H2']));
   stackMark(tg);
+  animRain(t + 5, n, tg);
   setCast('粗暴之雨', `${tg.id} 點名分攤 ×${n}：全員到場中集合`, 5);
   advice = `全員集合到 ${tg.id} 身邊分攤（一共 ${n} 段）。`;
   const ids = ROLE_IDS;
@@ -92,6 +95,8 @@ function halfMoon(next, opt = {}) {
   const cross = big ? TARGET_R + 2 : 2.5;
   const n1 = { x: -lean.x, z: -lean.z }; // 第一下打的方向（王的另一側）
   const sideTxt = where(add(P(0, 0), lean, 12));
+  animSlash(t + 5, n1, true);
+  animSlash(t + 8, lean);
   setCast(big ? '月之半相・強化' : '月之半相', `王偏向${sideTxt}側：先打另一側，再打${sideTxt}側`, 5);
   advice = big
     ? `強化版：範圍會蓋過王的目標圈。先站王偏向的${sideTxt}側、目標圈外面，打完再從目標圈外繞到另一側。`
@@ -130,11 +135,12 @@ function halfMoon(next, opt = {}) {
 
 /* ---------- 轉場 AOE ---------- */
 function crowdKill(next) {
-  raidwide(next, '全場殺傷', '全屏 AOE，王吸收以太：以太增強 +4 層', 5.8, () => (ether += 4));
+  raidwide(next, '全場殺傷', '全屏 AOE，王吸收以太：以太增強 +4 層', 5.8, () => (ether += 4), animDrain);
 }
 // 致命的閉幕曲：場地變圓形，同時出現延遲爆炸的黑圈
 function finaleFatale(next) {
   bossHome();
+  animFinale(t + 6.1);
   setCast('致命的閉幕曲', '全屏 AOE：場地變成圓形，躲開延遲黑圈', 6.1);
   advice = '場地會變圓形；地上的黑圈會延遲爆炸，走開。';
   setPlan((m) => arenaClamp({ x: IDLE[m.id].x, z: IDLE[m.id].z }));
@@ -146,7 +152,7 @@ function finaleFatale(next) {
   });
 }
 function insatiable(next) {
-  raidwide(next, '貪欲無厭', '全屏 AOE：場地恢復成方形', 6, () => setArena('square'));
+  raidwide(next, '貪欲無厭', '全屏 AOE：場地恢復成方形', 6, () => setArena('square'), animDrain);
 }
 function finaleEnrage(next) {
   raidwide(
@@ -157,6 +163,8 @@ function finaleEnrage(next) {
     '致命的閉幕曲',
     '狂暴：讀完全滅',
     10,
+    null,
+    (when) => animFinale(when, 4),
   );
 }
 
@@ -172,6 +180,7 @@ function bloodyScratch(next) {
     const a = scratchSafe(phi0, k, base + (ids.indexOf(m.id) % 2 ? 23 : -23));
     return posAt(a, 5.5 + (ids.indexOf(m.id) % 4) * 0.7);
   };
+  SCR_T.forEach((s, i) => animClaw(t + 3 + s, i));
   let k = 0;
   setPlan((m) => spotFor(m, k));
   omen(scratchMesh(phi0, 0, 0.25), 3.05);

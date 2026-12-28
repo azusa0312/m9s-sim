@@ -105,8 +105,10 @@ function bloodyBat(next) {
     setPlan(spot, 0.1);
     [0, 5].forEach((k) => at(hitT(k) - 3, () => state === 'running' && omen(scratchMesh(phi0, k, 0.25), 3.05)));
   });
+  animClench(TT, 2.6);
   // 扇形
   for (let k = 0; k < 10; k++) {
+    animClaw(hitT(k), k);
     at(hitT(k), () => {
       if (state !== 'running') return;
       if (k === 5) setCast('嗜血抓挠', '第二輪：蝙蝠可能反方向轉', 2);

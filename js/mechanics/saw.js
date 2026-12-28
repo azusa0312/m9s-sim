@@ -16,6 +16,7 @@ function sawPhase(next) {
   const pairs = kind === '13' ? [[0, 2], [1, 3]] : [[0, 3], [1, 2]];
   const ids = ROLE_IDS;
   bossHome();
+  animScream(t + 5.9, 1.2);
   setCast('肆虐的尖嘯', '全屏 AOE：左右兩側地板被拆除，進入電鋸階段', 5.9);
   advice = '場地會剩中間一長條，北邊會出現電鋸，往南邊集合。';
   setPlan((m) => P((ids.indexOf(m.id) % 4) * 3 - 4.5, 6 + Math.floor(ids.indexOf(m.id) / 4) * 2));
@@ -71,6 +72,7 @@ function sawPhase(next) {
   const advance = (when, z) => {
     at(when - 5, () => {
       if (state !== 'running') return;
+      animCommand(when);
       setCast('前進', `致命刑具往南推進一格：站在 z < ${z} 的人會被壓死`, 5);
       advice = '電鋸要往前推了：離開最北邊那一格！';
       setPlan((m) => {
@@ -109,6 +111,10 @@ function sawPhase(next) {
         placeBoss(safe === 'E' ? 3 : -3, 23, 0);
         setLean(safe === 'E' ? P(1, 0) : P(-1, 0));
       }
+      // 第一下斬 sHalf 那一半，3 秒後斬另一半
+      const hitDir = { N: P(0, -1), S: P(0, 1), W: P(-1, 0), E: P(1, 0) }[sHalf];
+      animSlash(when, hitDir, true);
+      animSlash(when + 3, P(-hitDir.x, -hitDir.z));
       const safeTxt = { N: '北', S: '南', W: '西', E: '東' }[sHalf === 'N' ? 'S' : sHalf === 'S' ? 'N' : sHalf === 'W' ? 'E' : 'W'];
       setCast('月之半相＋冲出', `第 ${n} 次：王偏向${safeTxt}側 → ${safeTxt}半場先安全；${p1.map((i) => i + 1).join('・')} 號電鋸先發光`, 5);
       advice = `先站${safeTxt}半場、而且不在 ${p1.map((i) => i + 1).join('・')} 號電鋸那一列；第一下打完斜穿到另一半、第二組電鋸以外的那一列。`;
@@ -192,6 +198,7 @@ function sawPhase(next) {
     removeFx(saws);
     if (deadZone.mesh) removeFx(deadZone.mesh);
     bossHome();
+    animScream(t + 5.9, 1.2);
     setCast('肆虐的尖嘯', '全屏 AOE：場地恢復', 5.9);
     setPlan((m) => IDLE[m.id]);
   });

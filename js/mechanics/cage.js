@@ -56,6 +56,7 @@ function hellInACell(next) {
     round++;
     setCast(`笼中地狱（第 ${round} 輪）`, `${rd.soak.join('・')} 踩塔：坦補從 A 順時針、DPS 從 1 逆時針找塔`, 6.2);
     advice = `踩塔組：坦補從 A 開始順時針（T 先）、DPS 從 1 開始逆時針（D4＞D3＞D2＞D1）。閒人：找兩座塔之間最大的空隙當 12 點（${dirName(G.twelve)}）。`;
+    animClench(T0 + 6.2, 2.6);
     const towerMesh = [];
     Object.values(tw).forEach((p) => {
       towerMesh.push(omen(ringMesh(p.x, p.z, CAGE.TOWER_R - 0.3, CAGE.TOWER_R, 0xff5a7a, 0.95, 0.1), 6.25));
@@ -118,6 +119,7 @@ function hellInACell(next) {
       marked = {};
       const fm = free.map(byId);
       if (kind === 'spread') {
+        animScream(t + 5.8);
         marked.T = fm.find((m) => m.tank).id;
         marked.H = fm.find((m) => ROLE_INFO[m.id].sup && !m.tank).id;
         marked.D = pick(fm.filter((m) => !ROLE_INFO[m.id].sup)).id;
@@ -129,6 +131,7 @@ function hellInACell(next) {
       } else {
         marked.S = pick(fm).id;
         stackMark(byId(marked.S));
+        animPush(t + 5.8, byId(marked.S));
         setCast('音速集聚', `點 ${marked.S}：100 度扇形分攤，閒人全部到 12 點`, 5);
         advice = `分攤：閒人全部到 12 點（${dirName(G.twelve)}）；牢籠裡的人往遠離 12 點的方向扭，避免被扇形打到。`;
       }

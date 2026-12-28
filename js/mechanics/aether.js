@@ -37,6 +37,10 @@ function aetherletting(next) {
     return posAt(b + (onR ? PIZZA.OFF : -PIZZA.OFF), PIZZA.R);
   };
   setPlan(spotFor);
+  for (let k = 0; k < 4; k++) {
+    animPizza(fireAt(k), k, sectors(k)[0]);
+    animClench(markAt(k) + PIZZA.FUSE, 1.1); // 裂痕兩個兩個引爆
+  }
   // 扇形：讀條 9 秒，地上早早就看得到；快打的那一組加亮
   for (let k = 0; k < 4; k++) {
     at(fireAt(k) - 9, () => {
