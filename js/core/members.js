@@ -226,7 +226,7 @@ function makeMember(id, isPlayer) {
     y: 0,
     vy: 0,
     vuln: 0,
-    cage: null, // 笼中地狱：被關進牢籠時 { x, z, r }
+    cage: null, // 籠中地獄：被關進牢籠時 { x, z, r }
     boomed: false,
     tx: 0,
     tz: 0,

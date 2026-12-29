@@ -376,7 +376,7 @@ function animSlash(when, dirW, first) {
     ],
   );
 }
-// 嗜血抓挠：左右手輪流抓，每一下轉身
+// 嗜血抓撓：左右手輪流抓，每一下轉身
 function animClaw(when, k) {
   const side = k % 2 ? -1 : 1;
   play(
