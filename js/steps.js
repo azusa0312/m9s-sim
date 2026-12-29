@@ -10,7 +10,7 @@ const STEPS = [
   { id: 'hc1', grp: 'p1', name: '硬核之聲（雙 T 死刑）', fn: (n) => hardcore(n) },
   { id: 'stomp1', grp: 'p1', name: '血魅的靴踏音（方形場地）', fn: (n) => vampStomp(n) },
   { id: 'rain1', grp: 'p1', name: '粗暴之雨 ×3', fn: (n) => brutalRain(n, 3) },
-  { id: 'saw', grp: 'p1', name: '電鋸階段（前進＋月之半相＋冲出 ×4）', fn: (n) => sawPhase(n) },
+  { id: 'saw', grp: 'p1', name: '電鋸階段（前進＋月之半相＋衝出 ×4）', fn: (n) => sawPhase(n) },
   // 切披薩
   { id: 'crowd1', grp: 'p2', name: '全場殺傷（以太 +4）', fn: (n) => crowdKill(n), pre: () => (ether += 4) },
   { id: 'finale1', grp: 'p2', name: '致命的閉幕曲（場地變圓）', fn: (n) => finaleFatale(n), pre: () => setArena('round') },
@@ -22,16 +22,16 @@ const STEPS = [
   { id: 'thirst1', grp: 'p2', name: '貪欲無厭（場地恢復）', fn: (n) => insatiable(n), pre: () => setArena('square') },
   // 凶器
   { id: 'weapons', grp: 'p3', name: '凶器階段（死刑塔＋黑圈 ×3）', fn: (n) => weaponsPhase(n) },
-  // 笼中地狱～血蝠死斗
+  // 籠中地獄～血蝠死鬥
   { id: 'crowd2', grp: 'p4', name: '全場殺傷（以太 +4 → 8 層）', fn: (n) => crowdKill(n), pre: () => (ether += 4) },
   { id: 'finale2', grp: 'p4', name: '致命的閉幕曲（場地變圓）', fn: (n) => finaleFatale(n), pre: () => setArena('round') },
-  { id: 'cage', grp: 'p4', name: '笼中地狱 ×2＋音速集聚／流散', fn: (n) => hellInACell(n) },
-  { id: 'bat', grp: 'p4', name: '血蝠死斗＋嗜血抓挠 ×2', fn: (n) => bloodyBat(n) },
+  { id: 'cage', grp: 'p4', name: '籠中地獄 ×2＋音速集聚／流散', fn: (n) => hellInACell(n) },
+  { id: 'bat', grp: 'p4', name: '血蝠死鬥＋嗜血抓撓 ×2', fn: (n) => bloodyBat(n) },
   { id: 'rain3', grp: 'p4', name: '粗暴之雨 ×5', fn: (n) => brutalRain(n, 5) },
   { id: 'stomp3', grp: 'p4', name: '血魅的靴踏音（圓形場地）', fn: (n) => vampStomp(n) },
   { id: 'moon2', grp: 'p4', name: '月之半相・強化', fn: (n) => halfMoon(n) },
   { id: 'hc3', grp: 'p4', name: '硬核之聲・強化', fn: (n) => hardcore(n) },
-  { id: 'scratch', grp: 'p4', name: '嗜血抓挠', fn: (n) => bloodyScratch(n) },
+  { id: 'scratch', grp: 'p4', name: '嗜血抓撓', fn: (n) => bloodyScratch(n) },
   { id: 'thirst2', grp: 'p4', name: '貪欲無厭（場地恢復）', fn: (n) => insatiable(n), pre: () => setArena('square') },
   { id: 'crowd3', grp: 'p4', name: '全場殺傷', fn: (n) => crowdKill(n), pre: () => (ether += 4) },
   { id: 'enrage', grp: 'p4', name: '致命的閉幕曲（狂暴）', fn: (n) => finaleEnrage(n) },

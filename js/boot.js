@@ -12,13 +12,13 @@ const APP_FILES = [
   'js/core/members.js', // 8 名隊員（角色模型、頭上職能圖示牌）
   'js/core/engine.js', // 設定、時間軸引擎、成功／失敗
   'js/core/m9.js', // M9S 共用零件
-  'js/mechanics/basic.js', // 魅亡之音、硬核之聲、粗暴之雨、月之半相、轉場 AOE、嗜血抓挠
+  'js/mechanics/basic.js', // 魅亡之音、硬核之聲、粗暴之雨、月之半相、轉場 AOE、嗜血抓撓
   'js/mechanics/stomp.js', // 血魅的靴踏音
   'js/mechanics/saw.js', // 電鋸階段
   'js/mechanics/aether.js', // 以太流失
   'js/mechanics/weapons.js', // 凶器階段
-  'js/mechanics/cage.js', // 笼中地狱
-  'js/mechanics/batdance.js', // 血蝠死斗
+  'js/mechanics/cage.js', // 籠中地獄
+  'js/mechanics/batdance.js', // 血蝠死鬥
   'js/steps.js', // 機制順序清單
   'js/input.js', // 鍵盤、滑鼠、觸控
   'js/main.js', // 每幀更新與主迴圈
