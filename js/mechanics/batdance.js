@@ -1,8 +1,8 @@
 /* =====================================================================
- * 血蝠死斗（分攤塔＋蝙蝠轉轉轉）＋嗜血抓挠 ×2
+ * 血蝠死鬥（分攤塔＋蝙蝠轉轉轉）＋嗜血抓撓 ×2
  * 場地兩側出現兩座 4 人分攤塔（A・C 或 B・D）。踩塔後各出現一隻蝙蝠，和踩那座塔的 4 人連線；
  * 離連線的蝙蝠太遠會受到高額傷害。兩隻蝙蝠同時順時針或逆時針繞王轉 180 度，
- * 同時王連續 5 次【嗜血抓挠】：8 道 30 度的扇形（縫只有 15 度寬），每次轉 22.5 度（打完的那片就是下一次的安全區）。
+ * 同時王連續 5 次【嗜血抓撓】：8 道 30 度的扇形（縫只有 15 度寬），每次轉 22.5 度（打完的那片就是下一次的安全區）。
  * 蝙蝠轉到 135 度時頭上出現【鋼鐵】（實心圓）或【月環】（環形）預兆，轉完 180 度後判定。
  * 之後重複一輪（蝙蝠可能繼續同方向，也可能反轉）。
  * 解法（MMW）：MT 組（MT H1 D1 D3）踩 A 或 D 的塔、ST 組（ST H2 D2 D4）踩 B 或 C 的塔。
@@ -20,7 +20,7 @@ function bloodyBat(next) {
   const gi = (m) => GROUP_IDS[m.grp].indexOf(m.id);
   const T0 = t,
     TT = T0 + 6.2; // 塔判定；之後的間隔照實戰時間軸
-  setCast('血蝠死斗', `兩座 4 人分攤塔：MT 組踩${dirName(aM0)}（${v === 'AC' ? 'A' : 'D'}）、ST 組踩${dirName(aS0)}（${v === 'AC' ? 'C' : 'B'}）`, 6.2);
+  setCast('血蝠死鬥', `兩座 4 人分攤塔：MT 組踩${dirName(aM0)}（${v === 'AC' ? 'A' : 'D'}）、ST 組踩${dirName(aS0)}（${v === 'AC' ? 'C' : 'B'}）`, 6.2);
   advice = 'MT 組（MT H1 D1 D3）踩 A 或 D 的塔、ST 組（ST H2 D2 D4）踩 B 或 C 的塔；之後跟著自己的蝙蝠躲扇形。';
   Object.values(towers).forEach((p) => {
     omen(ringMesh(p.x, p.z, BAT.TOWER_R - 0.3, BAT.TOWER_R, 0xffd0e0, 0.95, 0.1), 6.25);
@@ -72,7 +72,7 @@ function bloodyBat(next) {
   at(TT, () => {
     if (state !== 'running') return;
     Object.values(towers).forEach((p) => strongFlash(circleMesh(p.x, p.z, BAT.TOWER_R, 0xffd0e0, 0.55)));
-    const ok = judge('血蝠死斗（分攤塔）', (m) => {
+    const ok = judge('血蝠死鬥（分攤塔）', (m) => {
       const own = towers[m.grp],
         oth = towers[m.grp === 'M' ? 'S' : 'M'];
       if (dist(m, oth) <= BAT.TOWER_R) return `${who(m)} 踩到另一組的塔（${where(m)}）：MT 組踩 A／D、ST 組踩 B／C。`;
@@ -100,7 +100,7 @@ function bloodyBat(next) {
         return false;
       });
     });
-    setCast('嗜血抓挠', '5 連交錯扇形：跟著蝙蝠，每次走進剛打完的那一片', 7.1);
+    setCast('嗜血抓撓', '5 連交錯扇形：跟著蝙蝠，每次走進剛打完的那一片', 7.1);
     advice = '跟著自己的蝙蝠、靠近王；每一下打完，走進剛剛被打的那一片扇形。';
     setPlan(spot, 0.1);
     [0, 5].forEach((k) => at(hitT(k) - 3, () => state === 'running' && omen(scratchMesh(phi0, k, 0.25), 3.05)));
@@ -111,9 +111,9 @@ function bloodyBat(next) {
     animClaw(hitT(k), k);
     at(hitT(k), () => {
       if (state !== 'running') return;
-      if (k === 5) setCast('嗜血抓挠', '第二輪：蝙蝠可能反方向轉', 2);
+      if (k === 5) setCast('嗜血抓撓', '第二輪：蝙蝠可能反方向轉', 2);
       strongFlash(scratchMesh(phi0, k, 0.5));
-      judge(`嗜血抓挠（第 ${(k % 5) + 1} 下）`, (m) => {
+      judge(`嗜血抓撓（第 ${(k % 5) + 1} 下）`, (m) => {
         if (inScratch(m, phi0, k)) return `${who(m)} 被扇形打到（${where(m)}）：每一下打完，走進剛剛被打的那一片（靠近王比較好躲）。`;
         const bp = posAt(batAng(m.grp, t), BAT.ORBIT);
         if (dist(m, bp) > BAT.TETHER) return `${who(m)} 離自己的蝙蝠太遠（${dist(m, bp).toFixed(1)} 公尺）：要跟著連線的蝙蝠一起轉。`;

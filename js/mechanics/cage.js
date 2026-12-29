@@ -1,5 +1,5 @@
 /* =====================================================================
- * 笼中地狱（禁錮塔 ×2 輪）＋音速集聚／音速流散
+ * 籠中地獄（禁錮塔 ×2 輪）＋音速集聚／音速流散
  * 8 個點位（A、2、B、3、C、4、D、1 方向，離場中 13 公尺）隨機出 4 座塔（不會四正點／四斜點，也不會連續三座）。
  * 每座塔一人踩，踩完被關進荊棘牢籠（離不開）。接著王依序讀【音速集聚】【音速流散】（順序隨機）：
  *   - 流散：點牢籠外的坦克（100 度死刑扇形）、治療、DPS 各一人（45 度扇形），分散。
@@ -54,7 +54,7 @@ function hellInACell(next) {
     const G = cageGaps(rd.idx);
     const T0 = t;
     round++;
-    setCast(`笼中地狱（第 ${round} 輪）`, `${rd.soak.join('・')} 踩塔：坦補從 A 順時針、DPS 從 1 逆時針找塔`, 6.2);
+    setCast(`籠中地獄（第 ${round} 輪）`, `${rd.soak.join('・')} 踩塔：坦補從 A 順時針、DPS 從 1 逆時針找塔`, 6.2);
     advice = `踩塔組：坦補從 A 開始順時針（T 先）、DPS 從 1 開始逆時針（D4＞D3＞D2＞D1）。閒人：找兩座塔之間最大的空隙當 12 點（${dirName(G.twelve)}）。`;
     animClench(T0 + 6.2, 2.6);
     const towerMesh = [];
@@ -86,7 +86,7 @@ function hellInACell(next) {
     at(T0 + 6.2, () => {
       if (state !== 'running') return;
       Object.entries(tw).forEach(([id, p]) => strongFlash(circleMesh(p.x, p.z, CAGE.TOWER_R, 0xff5a7a, 0.55)));
-      const ok = judge(`笼中地狱（第 ${round} 輪踩塔）`, (m) => {
+      const ok = judge(`籠中地獄（第 ${round} 輪踩塔）`, (m) => {
         const inT = Object.entries(tw).filter(([, p]) => dist(m, p) <= CAGE.TOWER_R);
         if (rd.soak.includes(m.id) && !inT.length)
           return `${who(m)} 沒有踩塔：這一輪 ${rd.soak.join('・')} 踩，你的塔在${dirName(asg[m.id] * 45)}（坦補從 A 順時針、DPS 從 1 逆時針）。`;

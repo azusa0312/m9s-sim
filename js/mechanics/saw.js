@@ -2,7 +2,7 @@
  * 電鋸階段（肆虐的尖嘯 → 致命刑具）
  * 左右兩側地板被拆掉，場地剩寬 20、長 40 的長方形。北側（A 點場邊）出現一排致命刑具（4 支電鋸，
  * 由西到東 1～4 號，各佔 5 公尺寬），每次【前進】往南推一格（10 公尺），被壓到的人直接死。
- * 每次【冲出】兩兩一組發出直線（整條往南），先發光的那組先打；同時王在場邊放【月之半相】：
+ * 每次【衝出】兩兩一組發出直線（整條往南），先發光的那組先打；同時王在場邊放【月之半相】：
  *   第一下 ＝ 半場刀第一下＋第一組直線，第二下 ＝ 半場刀第二下（另一半）＋第二組直線。
  * 前兩次半場刀是上下（南北）半場，王在場地東或西側；第三、四次是左右半場，王在場地最南側。
  * 解法：先看半場刀的安全側，再找第一組電鋸沒打的那一列；第一下打完斜穿一格到對角（左右半場時可能要穿兩格）。
@@ -88,7 +88,7 @@ function sawPhase(next) {
     });
   };
 
-  /* ---------- 冲出＋月之半相 ---------- */
+  /* ---------- 衝出＋月之半相 ---------- */
   // axis：'NS' 上下半場（王在東／西側），'EW' 左右半場（王在最南側）
   const wave = (when, axis, n) => {
     const order = shuffle([0, 1]);
@@ -116,7 +116,7 @@ function sawPhase(next) {
       animSlash(when, hitDir, true);
       animSlash(when + 3, P(-hitDir.x, -hitDir.z));
       const safeTxt = { N: '北', S: '南', W: '西', E: '東' }[sHalf === 'N' ? 'S' : sHalf === 'S' ? 'N' : sHalf === 'W' ? 'E' : 'W'];
-      setCast('月之半相＋冲出', `第 ${n} 次：王偏向${safeTxt}側 → ${safeTxt}半場先安全；${p1.map((i) => i + 1).join('・')} 號電鋸先發光`, 5);
+      setCast('月之半相＋衝出', `第 ${n} 次：王偏向${safeTxt}側 → ${safeTxt}半場先安全；${p1.map((i) => i + 1).join('・')} 號電鋸先發光`, 5);
       advice = `先站${safeTxt}半場、而且不在 ${p1.map((i) => i + 1).join('・')} 號電鋸那一列；第一下打完斜穿到另一半、第二組電鋸以外的那一列。`;
       glow(p1, true);
       const halfHit = (p, h) => {
@@ -151,7 +151,7 @@ function sawPhase(next) {
         p1.forEach((i) => strongFlash(rectMesh(SAW_LANES[i] - SAW_HW, SAW_LANES[i] + SAW_HW, sawFront, 20, 0x5aa8ff, 0.55)));
         const hb = { N: [-10, 10, sawFront, (sawFront + 20) / 2], S: [-10, 10, (sawFront + 20) / 2, 20], W: [-10, 0, sawFront, 20], E: [0, 10, sawFront, 20] }[sHalf];
         strongFlash(rectMesh(...hb, 0xff8a3a, 0.5));
-        const ok = judge(`月之半相＋冲出（第 ${n} 次・第一下）`, (m) => {
+        const ok = judge(`月之半相＋衝出（第 ${n} 次・第一下）`, (m) => {
           if (halfHit(m, sHalf)) return `${who(m)} 被半場刀第一下打到（${where(m)}）：王偏向的那一側先安全。`;
           if (laneHit(m, p1)) return `${who(m)} 被 ${p1.map((i) => i + 1).join('・')} 號電鋸的直線打到（x=${m.x.toFixed(1)}）：先發光的那組先打。`;
           return '';
@@ -168,7 +168,7 @@ function sawPhase(next) {
           const h2 = other[sHalf];
           const hb2 = { N: [-10, 10, sawFront, (sawFront + 20) / 2], S: [-10, 10, (sawFront + 20) / 2, 20], W: [-10, 0, sawFront, 20], E: [0, 10, sawFront, 20] }[h2];
           strongFlash(rectMesh(...hb2, 0xff8a3a, 0.5));
-          judge(`月之半相＋冲出（第 ${n} 次・第二下）`, (m) => {
+          judge(`月之半相＋衝出（第 ${n} 次・第二下）`, (m) => {
             if (halfHit(m, h2)) return `${who(m)} 被半場刀第二下打到（${where(m)}）：第一下打完要立刻穿到另一半。`;
             if (laneHit(m, p2)) return `${who(m)} 被 ${p2.map((i) => i + 1).join('・')} 號電鋸的直線打到（x=${m.x.toFixed(1)}）：第二下要站在第一組電鋸的那一列。`;
             return '';
